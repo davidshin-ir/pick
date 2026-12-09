@@ -140,7 +140,7 @@ function pathway(s) {
     add('Parallel planning', 'Coordinate both phases now. If treatment is staged, minimize the interval to definitive control.');
     add('Acute phase', s.acute === 'no' ? 'Use conventional endoscopic cyanoacrylate injection. It is similarly effective for initial hemostasis.' : s.acute === 'yes' ? 'Use EUS-guided coil plus cyanoacrylate at an experienced center.' : 'Assess availability of experienced EUS-guided therapy. Conventional endoscopic cyanoacrylate injection is an alternative.');
     if (s.def === 'yes') {
-      title = 'Consider early TIPS +/- variceal embolization as the first-line definitive therapy';
+      title = 'Consider early TIPS +/- variceal embolization as the first-line definitive therapy'; disclaimer = 'Note pTIPS exclusion criteria: Age >75 yrs, Cr >3 mg/dL, heart failure';
       add('Definitive phase', 'If suitable for TIPS, proceed as soon as possible (<24–72 hours). If TIPS is contraindicated, discuss alternative definitive therapies with the multidisciplinary team (e.g. transvenous obliteration, repeat endoscopic intervention, surgical methods).');
     } else if (s.def === 'review') {
       title = 'Consider alternative therapy, including transvenous obliteration (e.g. BRTO), endoscopic intervention, and surgical methods';
