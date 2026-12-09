@@ -128,7 +128,7 @@ function pathway(s) {
         steps.push('rec'); title = 'Assess for rebleeding';
         if (s.rec === 'no') {
           title = 'Secondary prophylaxis';
-          add('Prevent recurrent bleeding', 'Combine a nonselective beta blocker with endoscopic band ligation. Carvedilol is preferred over conventional nonselective beta blockers. Repeat ligation every 2–4 weeks until variceal eradication.');
+          add('Prevent recurrent bleeding', 'Combine a nonselective beta blocker with endoscopic band ligation. Carvedilol is preferred over conventional nonselective beta blockers. Repeat ligation every 2–4 weeks until variceal eradication.'); add('Consider TIPS as alternative', '');
         }
         if (s.rec === 'yes') { title = 'Consider rescue TIPS'; add('Recurrent bleeding','Consider TIPS after rebleeding following initial control.'); }
       }
