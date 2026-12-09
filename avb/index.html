@@ -105,7 +105,7 @@ h2,.result-title{color:#b31322}
 <script>
 function pathway(s) {
   const steps = ['source'], notes = [];
-  let title = 'Identify the bleeding source';
+  let title = 'Identify the bleeding source', disclaimer = '';
   const add = (label, text) => notes.push([label, text]);
   if (s.source === 'ov') {
     title = 'Endoscopic variceal ligation';
@@ -122,7 +122,7 @@ function pathway(s) {
       if (Array.isArray(s.risk) && s.risk.length) {
         title = 'Consider pre-emptive TIPS (pTIPS)';
         add('High-risk presentation', 'At least one pre-emptive TIPS indication is present. Review candidacy promptly.');
-        add('Timing', 'If clinically suitable, use a covered TIPS within 72 hours, ideally within 24 hours.'); add('Note the following pTIPS exclusion criteria:', 'Age >75 yr • Creatinine >3 mg/dl • Heart failure');
+        add('Timing', 'If clinically suitable, use a covered TIPS within 72 hours, ideally within 24 hours.'); disclaimer = 'Note the following pTIPS exclusion criteria: Age >75 yr • Creatinine >3 mg/dl • Heart failure';
       }
       if (s.risk === 'no') {
         steps.push('rec'); title = 'Assess for rebleeding';
@@ -149,7 +149,7 @@ function pathway(s) {
       add('Definitive phase', 'Select the Child-Pugh score to view the definitive treatment pathway.');
     }
   }
-  return {steps, title, notes};
+  return {steps, title, notes, disclaimer};
 }
 const byId = id => document.getElementById(id);
 const state = {};
@@ -157,12 +157,12 @@ const output = byId('output'), initialOutput = output.innerHTML;
 const buttons = [...document.querySelectorAll('.choice')];
 const escapeText = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function render() {
-  const {steps, title, notes} = pathway(state);
+  const {steps, title, notes, disclaimer} = pathway(state);
   for (const step of document.querySelectorAll('.step')) step.hidden = !steps.includes(step.id.slice(5));
   for (const btn of buttons) btn.setAttribute('aria-pressed', String([].concat(state[btn.dataset.key]).includes(btn.dataset.value)));
   const answered = steps.filter(key => state[key]).length;
   byId('progress').style.width = (100 * answered / steps.length) + '%';
-  output.innerHTML = !state.source ? initialOutput : '<span class="state">'+({ov:'EV / GOV1',gv:'GOV2 / IGV1'}[state.source])+'</span><h3 class="result-title">'+escapeText(title)+'</h3><div class="timeline"><ol>'+notes.map(([l,t])=>'<li class="active"><strong>'+escapeText(l)+'</strong><span>'+escapeText(t)+'</span></li>').join('')+'</ol></div>';
+  output.innerHTML = !state.source ? initialOutput : '<span class="state">'+({ov:'EV / GOV1',gv:'GOV2 / IGV1'}[state.source])+'</span><h3 class="result-title">'+escapeText(title)+'</h3><div class="timeline"><ol>'+notes.map(([l,t])=>'<li class="active"><strong>'+escapeText(l)+'</strong><span>'+escapeText(t)+'</span></li>').join('')+'</ol></div>'+(disclaimer ? '<div class="aside-note">'+escapeText(disclaimer)+'</div>' : '');
   byId('copy').disabled = byId('print').disabled = !state.source;
   byId('copy').textContent = 'Copy summary';
 }
