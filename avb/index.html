@@ -122,7 +122,7 @@ function pathway(s) {
       if (Array.isArray(s.risk) && s.risk.length) {
         title = 'Consider pre-emptive TIPS (pTIPS)';
         add('High-risk presentation', 'At least one pre-emptive TIPS indication is present. Review candidacy promptly.');
-        add('Timing', 'If clinically suitable, use a covered TIPS within 72 hours, ideally within 24 hours.');
+        add('Timing', 'If clinically suitable, use a covered TIPS within 72 hours, ideally within 24 hours.'); add('Note the following pTIPS exclusion criteria:', 'Age >75 yr • Creatinine >3 mg/dl • Heart failure');
       }
       if (s.risk === 'no') {
         steps.push('rec'); title = 'Assess for rebleeding';
