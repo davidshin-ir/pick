@@ -11,21 +11,57 @@ for(const article of articles){
 }
 const original=articles.map(a=>a.innerHTML), mobile=matchMedia('(max-width:760px)');
 
-function equipmentText(article){
- const items=[];
+function equipmentPayload(article){
+ const bold=[],regular=[];
  let inEquipment=false;
  for(const child of article.children){
   if(child.matches('h3'))inEquipment=child.textContent.trim()==='Equipment';
-  else if(inEquipment&&child.matches('.row')){
-   const value=child.querySelector(':scope > div')?.textContent.replace(/\s+/g,' ').trim();
-   if(value)items.push(value);
+  if(!inEquipment||!child.matches('.row'))continue;
+  const value=child.querySelector(':scope > div');
+  if(!value)continue;
+  // Keep fragmented formatting and parenthetical descriptions with the item.
+  const walker=document.createTreeWalker(value,NodeFilter.SHOW_TEXT);
+  let item='',emphasized=false,depth=0;
+  function finishItem(){
+   const name=item.replace(/\s+/g,' ').trim();
+   if(name)(emphasized?bold:regular).push(name);
+   item='';emphasized=false;
   }
+  while(walker.nextNode()){
+   const node=walker.currentNode,parent=node.parentElement;
+   const styled=parent.closest('b,strong')&&parent.closest('i,em');
+   for(const char of node.data){
+    if(char===','&&!depth){finishItem();continue;}
+    if(char==='(')depth++;
+    if(char===')'&&depth)depth--;
+    if(styled&&char.trim())emphasized=true;
+    item+=char;
+   }
+  }
+  finishItem();
  }
- return items.join(', ');
+ const line=document.createElement('span');
+ if(bold.length){
+  const strong=document.createElement('strong');
+  strong.textContent=bold.join(', ');
+  line.append(strong);
+ }
+ if(bold.length&&regular.length)line.append(' | ');
+ if(regular.length)line.append(regular.join(', '));
+ return {text:line.textContent,html:line.innerHTML};
 }
 async function copyArticle(button){
  try{
-  await navigator.clipboard.writeText(equipmentText(button.closest('article')));
+  const {text,html}=equipmentPayload(button.closest('article'));
+  const clipboard=navigator.clipboard;
+  if(clipboard.write&&typeof ClipboardItem!=='undefined'){
+   try{
+    await clipboard.write([new ClipboardItem({
+     'text/plain':new Blob([text],{type:'text/plain'}),
+     'text/html':new Blob([html],{type:'text/html'})
+    })]);
+   }catch(error){await clipboard.writeText(text);}
+  }else await clipboard.writeText(text);
   button.textContent='Copied!';
  }catch(error){button.textContent='Copy unavailable';}
  setTimeout(()=>{button.textContent='Copy prep list';},2500);
