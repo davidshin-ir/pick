@@ -11,54 +11,21 @@ for(const article of articles){
 }
 const original=articles.map(a=>a.innerHTML), mobile=matchMedia('(max-width:760px)');
 
-// Include semantic bold/italic formatting for rich-text paste, and readable markers for plain text.
-function plainValue(element){
- const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),parts=[];
- while(walker.nextNode()){
-  const node=walker.currentNode,parent=node.parentElement;
-  const emphasized=!!parent.closest('b,strong')&&!!parent.closest('i,em');
-  const last=parts[parts.length-1];
-  if(last&&last.emphasized===emphasized)last.text+=node.data;
-  else parts.push({text:node.data,emphasized});
- }
- return parts.map(p=>p.emphasized&&p.text.trim()?'***'+p.text+'***':p.text).join('');
-}
-function copyPayload(article){
- const title=article.querySelector('h2').textContent.trim(),rich=document.createElement('div'),lines=[title,'Open and prep items marked ***like this***; keep other items nearby.',''];
- const titleLine=document.createElement('div'),strong=document.createElement('strong');
- strong.textContent=title;titleLine.append(strong);rich.append(titleLine);
- const legend=document.createElement('div');legend.textContent='Open and prep all bold italic items. Keep other items nearby.';rich.append(legend);
+function equipmentText(article){
+ const items=[];
+ let inEquipment=false;
  for(const child of article.children){
-  if(child.matches('h3')){
-   const section=document.createElement('p'),label=document.createElement('strong');label.textContent=child.textContent.trim();section.append(label);rich.append(section);
-   lines.push(child.textContent.trim());
-  }else if(child.matches('.base')){
-   const base=document.createElement('div');base.textContent=child.textContent.trim();rich.append(base);lines.push(child.textContent.trim());
-  }else if(child.matches('.row')){
-   const label=child.querySelector(':scope > span'),value=child.querySelector(':scope > div');
-   if(!label||!value)continue;
-   const row=document.createElement('div'),rowLabel=document.createElement('strong'),copy=value.cloneNode(true);
-   for(const mark of copy.querySelectorAll('mark'))mark.replaceWith(...mark.childNodes);
-   rowLabel.textContent=label.textContent.trim()+': ';row.append(rowLabel,...copy.childNodes);rich.append(row);
-   lines.push(label.textContent.trim()+': '+plainValue(value));
+  if(child.matches('h3'))inEquipment=child.textContent.trim()==='Equipment';
+  else if(inEquipment&&child.matches('.row')){
+   const value=child.querySelector(':scope > div')?.textContent.replace(/\s+/g,' ').trim();
+   if(value)items.push(value);
   }
  }
- return {html:rich.innerHTML,text:lines.join('\n')};
+ return items.join(', ');
 }
 async function copyArticle(button){
- const article=button.closest('article'),payload=copyPayload(article);
  try{
-  let copied=false;
-  if(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem!=='undefined'){
-   try{
-    await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([payload.text],{type:'text/plain'}),'text/html':new Blob([payload.html],{type:'text/html'})})]);
-    copied=true;
-   }catch(error){/* Fall back to plain text if rich clipboard access is unavailable. */}
-  }
-  if(!copied){
-   if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('Clipboard unavailable');
-   await navigator.clipboard.writeText(payload.text);
-  }
+  await navigator.clipboard.writeText(equipmentText(button.closest('article')));
   button.textContent='Copied!';
  }catch(error){button.textContent='Copy unavailable';}
  setTimeout(()=>{button.textContent='Copy prep list';},2500);
