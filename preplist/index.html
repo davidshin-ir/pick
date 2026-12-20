@@ -43,11 +43,11 @@ function equipmentPayload(article){
  const line=document.createElement('span');
  if(bold.length){
   const strong=document.createElement('strong');
-  strong.textContent=bold.join(', ');
+  strong.textContent='(on-table) '+bold.join(', ');
   line.append(strong);
  }
  if(bold.length&&regular.length)line.append(' | ');
- if(regular.length)line.append(regular.join(', '));
+ if(regular.length)line.append('(in-room) '+regular.join(', '));
  return {text:line.textContent,html:line.innerHTML};
 }
 async function copyArticle(button){
