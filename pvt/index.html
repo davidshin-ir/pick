@@ -72,12 +72,17 @@ main.wrap{padding-top:30px;padding-bottom:36px}.layout{display:grid;grid-templat
 @media print{.routes-panel,.source{display:none}.choice[aria-pressed="false"],.criterion-choice[aria-pressed="false"],.none-choice[aria-pressed="false"]{display:none}.disclaimer{display:block}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{scroll-behavior:auto!important;transition:none!important}}
 
+header .pick-home{float:right;display:flex;align-items:center;gap:6px;margin:0 0 8px 18px;padding:7px 12px;border:1px solid #ffffff99;border-radius:7px;background:rgba(0,0,0,.12);color:white;font-size:14px;font-weight:600;line-height:1.5;text-decoration:none}
+header .pick-home:hover{background:rgba(0,0,0,.25);text-decoration:underline}
+header .pick-home:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:850px){header .pick-home{float:none;width:fit-content;margin:-10px 0 12px auto}}
+@media print{header .pick-home{display:none}}
 </style>
 </head>
 <body>
   <div class="topline"></div>
   <header><div class="wrap">
-    <h1>Portal Vein Thrombosis</h1>
+    <a class="pick-home" href="../"><span aria-hidden="true">←</span> Back to PICK</a><h1>Portal Vein Thrombosis</h1>
     <p class="subtitle">An interactive management algorithm for nonmalignant PVT</p>
   </div></header>
   <main class="wrap">
